@@ -1,6 +1,7 @@
 package CourseRecovery;
 
 import java.util.InputMismatchException;
+import java.util.Map.Entry;
 import java.util.Scanner;
 import java.util.HashMap;
 
@@ -20,6 +21,40 @@ public class CollegeCalculator {
 	
 	static Scanner userInput = new Scanner(System.in);
 	
+	public static class Category {
+		
+		HashMap<String, Double> items = new HashMap<String,Double>();
+		
+		String name;
+		
+		boolean multipleEntries;
+		
+		double totalValue;
+		
+		public Category(String name, boolean multipleEntries) {
+			
+			this.name = name;
+			
+			this.multipleEntries = multipleEntries;
+			
+		}
+		
+		public void combineValues() {
+			
+			double total = 0;
+			
+			for (double value : items.values()) {
+				
+				total += value;
+				
+			}
+			
+			this.totalValue = total;
+			
+		}
+		
+	}
+	
 	public static void switchColor(String ANSICode) {
 		
 		System.out.print(ANSICode);
@@ -31,12 +66,12 @@ public class CollegeCalculator {
 		System.out.print(ANSI_RESET);
 		
 	}
-	
-	public static double getDouble(int min) {
+
+	public static double getDouble(int min, boolean multipleEntries) {
 		
 		while (true) {
 	
-			String input = userInput.next();
+			String input = userInput.nextLine();
 			
 			try {
 				
@@ -57,9 +92,9 @@ public class CollegeCalculator {
 				return value;
 				
 				
-			} catch (InputMismatchException e) {
+			} catch (NumberFormatException e) {
 				
-				if (input.equalsIgnoreCase("f")) {
+				if (input.equalsIgnoreCase("f") && multipleEntries) {
 					
 					return -1;
 				}
@@ -131,7 +166,7 @@ public class CollegeCalculator {
 		
 	}
 	
-	public static boolean recordBook(HashMap<String, Double> Books) {
+	public static boolean recordItem(HashMap<String, Double> itemHashMap) {
 		
 		switchColor(ANSI_YELLOW);
 		
@@ -139,7 +174,13 @@ public class CollegeCalculator {
 		
 		exitColor();
 		
-		String bookName = getName();
+		String itemName = getName();
+		
+		if (detectExit(itemName)) {
+			
+			return false;
+			
+		}
 		
 		switchColor(ANSI_YELLOW);
 		
@@ -147,19 +188,20 @@ public class CollegeCalculator {
 		
 		exitColor();
 		
-		double bookCost = getDouble(0);
+		double itemCost = getDouble(0, true);
 		
-		if (detectExit(bookName) || detectExit(bookCost)) {
+		if (detectExit(itemCost)) {
 			
 			return false;
 			
 		}
-		
-		Books.put(bookName, bookCost);
+
+		itemHashMap.put(itemName, itemCost);
 		
 		return true;
 		
 	}
+	
 	
 	public static void printDivider() {
 		
@@ -167,21 +209,36 @@ public class CollegeCalculator {
 		
 	}
 	
-	public static void main(String[] args) {
+	public static void main(String[] args) throws InterruptedException {
 		
 		// Expenditures
 		
-		HashMap<String, Double> Books = new HashMap<String, Double>();
+		Category Books = new Category("Books", true);
+
+		Category Supplies = new Category("Supplies", true);
+
+		Category Services = new Category("Services", true);
+
+		Category Courses = new Category("Courses", false);
 		
-		HashMap<String, Double> Supplies = new HashMap<String, Double>();
+		Category Food = new Category("Food", false);
 		
-		HashMap<String, Double> Services = new HashMap<String, Double>();
+		Category Residency = new Category("Residency", false);
 		
-		double Tuition = 0;
+		Category[] Expenses = {Books, Supplies, Services, Courses, Food, Residency};
 		
-		double Food = 0;
+		// Offsets
 		
-		double Residency = 0;
+		Category Scholarships = new Category("Scholarships", true);
+		
+		Category Grants = new Category("Grants", true);
+		
+		Category Busaries = new Category("Busaries", true);
+		
+		Category Sponsorships = new Category("Sponsorships", true);
+		
+		Category[] Offsets = {Scholarships, Grants, Busaries, Sponsorships};
+		
 		
 		
 		while (true) {
@@ -190,21 +247,27 @@ public class CollegeCalculator {
 			
 			printDivider();
 			
-			System.out.println("BOOKS:");
-			
-			System.out.println("Enter 'f' to cancel.");
-			
-			while (true) {
+			for (Category category : Expenses) {
 				
-				if (!recordBook(Books)) {
+				System.out.printf("%s:\n", category.name);
+				
+				if (category.multipleEntries) {
 					
-					break;
+					System.out.println("Enter 'f' to continue.");
+				
+					while (recordItem(category.items)) {}
+					
+					category.combineValues();
+					
+				} else {
+					
+					category.totalValue = getDouble(0, false);
 					
 				}
-				
+
+				printDivider();
 				
 			}
-			
 		
 		}
 		
