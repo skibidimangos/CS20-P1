@@ -1,23 +1,27 @@
 package CourseRecovery;
 
-import java.util.InputMismatchException;
 import java.util.Map.Entry;
 import java.util.Scanner;
 import java.util.HashMap;
 
 public class CollegeCalculator {
+
 	
-	// ANSI Colors
+	public static interface AnsiCodes {
+
+	    String RESET = "\u001B[0m";
+	    String BLACK = "\u001B[30m";
+	    String RED = "\u001B[31m";
+		String GREEN = "\u001B[32m";
+		String YELLOW = "\u001B[33m";
+		String BLUE = "\u001B[34m";
+		String PURPLE = "\u001B[35m";
+		String CYAN = "\u001B[36m";
+		String WHITE = "\u001B[37m";
+		
+	}
 	
-	public static final String ANSI_RESET = "\u001B[0m";
-	public static final String ANSI_BLACK = "\u001B[30m";
-	public static final String ANSI_RED = "\u001B[31m";
-	public static final String ANSI_GREEN = "\u001B[32m";
-	public static final String ANSI_YELLOW = "\u001B[33m";
-	public static final String ANSI_BLUE = "\u001B[34m";
-	public static final String ANSI_PURPLE = "\u001B[35m";
-	public static final String ANSI_CYAN = "\u001B[36m";
-	public static final String ANSI_WHITE = "\u001B[37m";
+
 	
 	static Scanner userInput = new Scanner(System.in);
 	
@@ -27,15 +31,11 @@ public class CollegeCalculator {
 		
 		String name;
 		
-		boolean multipleEntries;
-		
 		double totalValue;
 		
-		public Category(String name, boolean multipleEntries) {
+		public Category(String name) {
 			
 			this.name = name;
-			
-			this.multipleEntries = multipleEntries;
 			
 		}
 		
@@ -53,6 +53,28 @@ public class CollegeCalculator {
 			
 		}
 		
+		public void displayEntries() { // MultipleEntries only
+			
+			for (Entry<String,Double> entry: items.entrySet()) {
+				
+				String name = entry.getKey();
+				
+				double value = entry.getValue();
+				
+				System.out.printf("%s:%.2f\n", name, value);
+				
+			}
+			
+			
+		}
+		
+		public void displayTotal() {
+			
+			System.out.printf("Total: %.2f\n", totalValue);
+			
+		}
+		
+		
 	}
 	
 	public static void switchColor(String ANSICode) {
@@ -63,11 +85,11 @@ public class CollegeCalculator {
 	
 	public static void exitColor() {
 		
-		System.out.print(ANSI_RESET);
+		System.out.print(AnsiCodes.RESET);
 		
 	}
 
-	public static double getDouble(int min, boolean multipleEntries) {
+	public static double getDouble(int min) {
 		
 		while (true) {
 	
@@ -79,7 +101,7 @@ public class CollegeCalculator {
 				
 				if (value <= min) {
 					
-					switchColor(ANSI_RED);
+					switchColor(AnsiCodes.RED);
 					
 					System.out.printf("Invalid input, value has to be greater than %d.", min);
 					
@@ -94,14 +116,14 @@ public class CollegeCalculator {
 				
 			} catch (NumberFormatException e) {
 				
-				if (input.equalsIgnoreCase("f") && multipleEntries) {
+				if (input.equalsIgnoreCase("f")) {
 					
 					return -1;
 				}
 				
-				switchColor(ANSI_RED);
+				switchColor(AnsiCodes.RED);
 				
-				System.out.printf("%s Invalid input, input must be a number. %s", ANSI_RED, ANSI_RESET);
+				System.out.println("Invalid input, input must be a number.");
 				
 				exitColor();
 				
@@ -120,7 +142,7 @@ public class CollegeCalculator {
 				
 			if (input.isBlank() || input.isEmpty()) {
 				
-				switchColor(ANSI_RED);
+				switchColor(AnsiCodes.RED);
 				
 				System.out.println("Name cannot be blank.");
 				
@@ -168,8 +190,6 @@ public class CollegeCalculator {
 	
 	public static boolean recordItem(HashMap<String, Double> itemHashMap) {
 		
-		switchColor(ANSI_YELLOW);
-		
 		System.out.println("Enter Name:");
 		
 		exitColor();
@@ -182,13 +202,11 @@ public class CollegeCalculator {
 			
 		}
 		
-		switchColor(ANSI_YELLOW);
-		
 		System.out.println("Enter Value:");
 		
 		exitColor();
 		
-		double itemCost = getDouble(0, true);
+		double itemCost = getDouble(0);
 		
 		if (detectExit(itemCost)) {
 			
@@ -213,61 +231,167 @@ public class CollegeCalculator {
 		
 		// Expenditures
 		
-		Category Books = new Category("Books", true);
+		Category Books = new Category("BOOKS");
 
-		Category Supplies = new Category("Supplies", true);
+		Category Supplies = new Category("SUPPLIES");
 
-		Category Services = new Category("Services", true);
+		Category Services = new Category("SERVICES");
 
-		Category Courses = new Category("Courses", false);
+		Category Courses = new Category("COURSES");
 		
-		Category Food = new Category("Food", false);
+		Category Food = new Category("FOOD");
 		
-		Category Residency = new Category("Residency", false);
+		Category Residency = new Category("RESIDENCY");
 		
 		Category[] Expenses = {Books, Supplies, Services, Courses, Food, Residency};
 		
+		double totalExpense = 0;
+		
 		// Offsets
 		
-		Category Scholarships = new Category("Scholarships", true);
+		Category Scholarships = new Category("SCHOLARSHIPS");
 		
-		Category Grants = new Category("Grants", true);
+		Category Grants = new Category("GRANTS");
 		
-		Category Busaries = new Category("Busaries", true);
+		Category Busaries = new Category("BUSARIES");
 		
-		Category Sponsorships = new Category("Sponsorships", true);
+		Category Sponsorships = new Category("SPONSORSHIPS");
 		
 		Category[] Offsets = {Scholarships, Grants, Busaries, Sponsorships};
 		
+		double totalOffset = 0;
 		
+		System.out.println("COLLEGE COURSE CALCULATOR");
+		
+		printDivider();
+		
+		System.out.printf("There are %d categories\n", Expenses.length + Offsets.length);
+		
+		System.out.printf("%d Expenses:\n", Expenses.length);
+		
+		for (Category category : Expenses) {
+			
+			switchColor(AnsiCodes.RED);
+			
+			System.out.printf("%s\n", category.name);
+
+			exitColor();
+			
+		}
+		
+		System.out.printf("%d Offsets:\n", Offsets.length);
+		
+		for (Category category : Offsets) {
+			
+			switchColor(AnsiCodes.GREEN);
+			
+			System.out.printf("%s\n", category.name);
+
+			exitColor();
+			
+		}
+		
+		System.out.println("Enter anything to continue");
+		
+		userInput.nextLine();
+		
+		printDivider();
 		
 		while (true) {
-		
-			System.out.println("COLLEGE COURSE CALCULATOR");
+			
+			System.out.println("EXPENSES");
 			
 			printDivider();
 			
+			System.out.println("Enter 'f' to continue.");
+			
 			for (Category category : Expenses) {
 				
-				System.out.printf("%s:\n", category.name);
+				switchColor(AnsiCodes.YELLOW);
 				
-				if (category.multipleEntries) {
-					
-					System.out.println("Enter 'f' to continue.");
+				System.out.printf("%s\n", category.name);
 				
-					while (recordItem(category.items)) {}
-					
-					category.combineValues();
-					
-				} else {
-					
-					category.totalValue = getDouble(0, false);
-					
-				}
+				exitColor();
+			
+				while (recordItem(category.items)) {}
+				
+				category.combineValues();
+				
+				totalExpense += category.totalValue;
 
 				printDivider();
 				
 			}
+			
+			System.out.println("OFFSETS");
+			
+			for (Category category : Offsets) {
+				
+				switchColor(AnsiCodes.YELLOW);
+				
+				System.out.printf("%s\n", category.name);
+				
+				exitColor();
+			
+				while (recordItem(category.items)) {}
+				
+				category.combineValues();
+				
+				totalOffset += category.totalValue;
+
+				printDivider();
+				
+			}
+			
+			System.out.println("EXPENSES");
+			
+			for (Category category : Expenses) {
+				
+				switchColor(AnsiCodes.YELLOW);
+				
+				System.out.printf("%s\n", category.name);
+				
+				exitColor();
+				
+				switchColor(AnsiCodes.RED);
+				
+				category.displayEntries();
+				
+				category.displayTotal();
+				
+				exitColor();
+
+				printDivider();
+				
+			}
+			
+			System.out.println("OFFSETS");
+			
+			for (Category category : Offsets) {
+				
+				switchColor(AnsiCodes.YELLOW);
+				
+				System.out.printf("%s\n", category.name);
+				
+				exitColor();
+				
+				switchColor(AnsiCodes.GREEN);
+				
+				category.displayEntries();
+				
+				category.displayTotal();
+				
+				exitColor();
+
+				printDivider();
+				
+			}
+			
+			System.out.printf("Expenses (%.2f) - Offsets (%.2f) = Total Cost (%.2f)\n", totalExpense, totalOffset, totalExpense - totalOffset);
+			
+			System.out.println("Enter anything to start again");
+			
+			userInput.nextLine();
 		
 		}
 		
